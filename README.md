@@ -14,7 +14,7 @@ This is a take on MCP for dotnet-dump tool. Specifically for the `dotnet-dump an
           "run",
           "--rm",
           "-i",
-          "--mount", "type=bind,src=/Users/mikhail.aksenov/workspace,dst=/workspace",
+          "--mount", "type=bind,src=/Users/username/workspace,dst=/workspace",
           "mcp/git"
         ]
       }
