@@ -2,10 +2,6 @@ package internal
 
 import (
 	"context"
-	"fmt"
-	"log"
-	"os/exec"
-	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -110,6 +106,8 @@ var EmbeddedResources = map[string]string{
 	`,
 }
 
+var pc = newProcessCache()
+
 type DotnetDumpAnalyzeCommand struct {
 	Command   string   `json:"command" jsonschema:"required command to execute for dotnet analyze" mcp:"dotnet-dump analyze command to execute"`
 	FilePath  string   `json:"filePath" jsonschema:"path to a dump file within a mcp workspace" mcp:"a path to a file within a mcp workspace"`
@@ -117,19 +115,22 @@ type DotnetDumpAnalyzeCommand struct {
 }
 
 func ExecuteCommand(ctx context.Context, ss *mcp.ServerSession, params *mcp.CallToolParamsFor[DotnetDumpAnalyzeCommand]) (*mcp.CallToolResultFor[struct{}], error) {
-	args := strings.Join(params.Arguments.Arguments, " ")
-	command := fmt.Sprintf(`dotnet dump analyze %s -c '%s %s' -c exit`, params.Arguments.FilePath, params.Arguments.Command, args)
-	cmd := exec.Command("bash", "-c", command)
+	filepath := params.Arguments.FilePath
+	command := params.Arguments.Command
+	args := params.Arguments.Arguments
 
-	output, err := cmd.Output()
+	if err := pc.process(filepath); err != nil {
+		return nil, err
+	}
+
+	result, err := pc.execute(filepath, command, args)
 	if err != nil {
-		log.Println("error while executing command", err)
 		return nil, err
 	}
 
 	return &mcp.CallToolResultFor[struct{}]{
 		Content: []mcp.Content{
-			&mcp.TextContent{Text: string(output)},
+			&mcp.TextContent{Text: result},
 		},
 	}, nil
 }

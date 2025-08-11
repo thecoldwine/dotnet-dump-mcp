@@ -12,6 +12,7 @@ import (
 )
 
 func main() {
+
 	f, err := os.OpenFile("/tmp/mcp.log", os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
 	if err != nil {
 		log.Fatalf("error opening file: %v", err)
@@ -33,7 +34,9 @@ func main() {
 	if err := server.Run(context.Background(), t); err != nil {
 		log.Printf("Server failed: %v", err)
 	}
+
 }
+
 func handleEmbeddedResource(_ context.Context, _ *mcp.ServerSession, params *mcp.ReadResourceParams) (*mcp.ReadResourceResult, error) {
 	u, err := url.Parse(params.URI)
 	if err != nil {
