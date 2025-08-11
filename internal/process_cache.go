@@ -9,7 +9,6 @@ import (
 	"sync"
 )
 
-// by default we expire the process after 5 minutes
 type proc struct {
 	m       *sync.Mutex
 	cmd     *exec.Cmd
